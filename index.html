@@ -306,6 +306,20 @@
       background: #fee2e2;
     }
 
+    .btn-clear-row:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: none;
+    }
+
+    /* Campos de plato mientras se ve un idioma traducido: solo lectura,
+       hay que volver a la bandera ES para poder editarlos. */
+    input.lang-readonly {
+      background: rgba(0, 0, 0, 0.04);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
     /* Actions Bar */
     .actions-bar {
       display: flex;
@@ -748,6 +762,9 @@
           <button class="btn btn-success" onclick="downloadPDF()">
             <span><i class="fa-solid fa-download"></i> Descargar PDF</span>
           </button>
+          <button class="btn btn-secondary" onclick="showImageFallback()">
+            <span><i class="fa-solid fa-image"></i> Ver como Imagen</span>
+          </button>
         </div>
 
         <!-- Viewport for A4 paper -->
@@ -805,7 +822,53 @@
         "MILANESA DE POLLO O TERNERA CON PATATAS O ENSALADA": "BREADED CHICKEN/BEEF WITH FRIES OR SALAD",
         "ALBÓNDIGAS CON ARROZ": "MEATBALLS WITH RICE",
         "ALBÓNDIGAS CASERAS": "HOMEMADE MEATBALLS",
-        "FABADA": "ASTURIAN BEAN STEW"
+        "FABADA": "ASTURIAN BEAN STEW",
+        "PAELLA": "PAELLA",
+        "PAELLA DE MARISCO": "SEAFOOD PAELLA",
+        "PAELLA MIXTA": "MIXED PAELLA",
+        "CROQUETAS CASERAS": "HOMEMADE CROQUETTES",
+        "CROQUETAS DE JAMÓN": "HAM CROQUETTES",
+        "CROQUETAS DE POLLO": "CHICKEN CROQUETTES",
+        "PATATAS BRAVAS": "SPICY POTATOES (PATATAS BRAVAS)",
+        "PATATAS ALIOLI": "POTATOES WITH GARLIC MAYO",
+        "CHIPIRONES A LA PLANCHA": "GRILLED BABY SQUID",
+        "CHIPIRONES FRITOS": "FRIED BABY SQUID",
+        "PULPO A LA GALLEGA": "GALICIAN-STYLE OCTOPUS",
+        "LOMO A LA PLANCHA": "GRILLED PORK LOIN",
+        "LOMO CON PATATAS": "PORK LOIN WITH FRIES",
+        "MERLUZA A LA PLANCHA": "GRILLED HAKE",
+        "MERLUZA REBOZADA": "BATTERED HAKE",
+        "POLLO ASADO": "ROAST CHICKEN",
+        "POLLO AL AJILLO": "GARLIC CHICKEN",
+        "ENSALADA CÉSAR": "CAESAR SALAD",
+        "SOPA DE FIDEOS": "NOODLE SOUP",
+        "SOPA DE PESCADO": "FISH SOUP",
+        "GAZPACHO": "GAZPACHO (COLD TOMATO SOUP)",
+        "LASAÑA": "LASAGNA",
+        "PIZZA": "PIZZA",
+        "HAMBURGUESA": "HAMBURGER",
+        "HAMBURGUESA CON PATATAS": "HAMBURGER WITH FRIES",
+        "PASTA CARBONARA": "PASTA CARBONARA",
+        "PASTA BOLOÑESA": "PASTA BOLOGNESE",
+        "EMPANADA GALLEGA": "GALICIAN EMPANADA (SAVORY PIE)",
+        "CHORIZO A LA PLANCHA": "GRILLED CHORIZO",
+        "JAMÓN IBÉRICO": "IBERIAN HAM",
+        "TABLA DE QUESOS": "CHEESE PLATTER",
+        "TARTA DE QUESO": "CHEESECAKE",
+        "TARTA DE SANTIAGO": "SANTIAGO ALMOND CAKE",
+        "FLAN CASERO": "HOMEMADE FLAN (CARAMEL CUSTARD)",
+        "HELADO": "ICE CREAM",
+        "FRUTA DEL TIEMPO": "SEASONAL FRUIT",
+        "COCIDO GALLEGO": "GALICIAN STEW",
+        "CALAMARES A LA ROMANA": "FRIED SQUID RINGS",
+        "BOQUERONES FRITOS": "FRIED ANCHOVIES",
+        "BOQUERONES EN VINAGRE": "MARINATED ANCHOVIES (VINEGAR)",
+        "PIMIENTOS DE PADRÓN": "PADRÓN PEPPERS",
+        "PAN CON TOMATE": "BREAD WITH TOMATO",
+        "SOLOMILLO DE CERDO": "PORK TENDERLOIN",
+        "SOLOMILLO DE TERNERA": "BEEF TENDERLOIN",
+        "COSTILLAS": "RIBS",
+        "SALMÓN A LA PLANCHA": "GRILLED SALMON"
       },
       fr: {
         "MENÚ DEL DÍA": "MENU DU JOUR",
@@ -829,7 +892,53 @@
         "MILANESA DE POLLO O TERNERA CON PATATAS O ENSALADA": "ESCALOPE DE POULET/BŒUF FRITES OU SALADE",
         "ALBÓNDIGAS CON ARROZ": "BOULETTES DE VIANDE AU RIZ",
         "ALBÓNDIGAS CASERAS": "BOULETTES MAISON",
-        "FABADA": "RAGOÛT DE HARICOTS ASTURIEN"
+        "FABADA": "RAGOÛT DE HARICOTS ASTURIEN",
+        "PAELLA": "PAELLA",
+        "PAELLA DE MARISCO": "PAELLA AUX FRUITS DE MER",
+        "PAELLA MIXTA": "PAELLA MIXTE",
+        "CROQUETAS CASERAS": "CROQUETTES MAISON",
+        "CROQUETAS DE JAMÓN": "CROQUETTES AU JAMBON",
+        "CROQUETAS DE POLLO": "CROQUETTES AU POULET",
+        "PATATAS BRAVAS": "POMMES DE TERRE ÉPICÉES (PATATAS BRAVAS)",
+        "PATATAS ALIOLI": "POMMES DE TERRE À L'AÏOLI",
+        "CHIPIRONES A LA PLANCHA": "ENCORNETS GRILLÉS",
+        "CHIPIRONES FRITOS": "ENCORNETS FRITS",
+        "PULPO A LA GALLEGA": "POULPE À LA GALICIENNE",
+        "LOMO A LA PLANCHA": "ÉCHINE DE PORC GRILLÉE",
+        "LOMO CON PATATAS": "ÉCHINE DE PORC AVEC FRITES",
+        "MERLUZA A LA PLANCHA": "COLIN GRILLÉ",
+        "MERLUZA REBOZADA": "COLIN PANÉ",
+        "POLLO ASADO": "POULET RÔTI",
+        "POLLO AL AJILLO": "POULET À L'AIL",
+        "ENSALADA CÉSAR": "SALADE CÉSAR",
+        "SOPA DE FIDEOS": "SOUPE DE VERMICELLES",
+        "SOPA DE PESCADO": "SOUPE DE POISSON",
+        "GAZPACHO": "GASPACHO (SOUPE FROIDE À LA TOMATE)",
+        "LASAÑA": "LASAGNES",
+        "PIZZA": "PIZZA",
+        "HAMBURGUESA": "HAMBURGER",
+        "HAMBURGUESA CON PATATAS": "HAMBURGER AVEC FRITES",
+        "PASTA CARBONARA": "PÂTES CARBONARA",
+        "PASTA BOLOÑESA": "PÂTES BOLOGNAISE",
+        "EMPANADA GALLEGA": "EMPANADA GALICIENNE (CHAUSSON SALÉ)",
+        "CHORIZO A LA PLANCHA": "CHORIZO GRILLÉ",
+        "JAMÓN IBÉRICO": "JAMBON IBÉRIQUE",
+        "TABLA DE QUESOS": "PLATEAU DE FROMAGES",
+        "TARTA DE QUESO": "CHEESECAKE",
+        "TARTA DE SANTIAGO": "GÂTEAU AUX AMANDES DE SAINT-JACQUES",
+        "FLAN CASERO": "FLAN MAISON",
+        "HELADO": "GLACE",
+        "FRUTA DEL TIEMPO": "FRUITS DE SAISON",
+        "COCIDO GALLEGO": "POT-AU-FEU GALICIEN",
+        "CALAMARES A LA ROMANA": "CALMARS FRITS À LA ROMAINE",
+        "BOQUERONES FRITOS": "ANCHOIS FRITS",
+        "BOQUERONES EN VINAGRE": "ANCHOIS MARINÉS AU VINAIGRE",
+        "PIMIENTOS DE PADRÓN": "POIVRONS DE PADRÓN",
+        "PAN CON TOMATE": "PAIN À LA TOMATE",
+        "SOLOMILLO DE CERDO": "FILET DE PORC",
+        "SOLOMILLO DE TERNERA": "FILET DE BŒUF",
+        "COSTILLAS": "TRAVERS DE PORC",
+        "SALMÓN A LA PLANCHA": "SAUMON GRILLÉ"
       },
       de: {
         "MENÚ DEL DÍA": "TAGESMENÜ",
@@ -853,7 +962,53 @@
         "MILANESA DE POLLO O TERNERA CON PATATAS O ENSALADA": "PANIERTES HÄHNCHEN/RIND POMMES ODER SALAT",
         "ALBÓNDIGAS CON ARROZ": "FLEISCHBÄLLCHEN MIT REIS",
         "ALBÓNDIGAS CASERAS": "HAUSGEMACHTE FLEISCHBÄLLCHEN",
-        "FABADA": "ASTURISCHER BOHNENEINTOPF"
+        "FABADA": "ASTURISCHER BOHNENEINTOPF",
+        "PAELLA": "PAELLA",
+        "PAELLA DE MARISCO": "MEERESFRÜCHTE-PAELLA",
+        "PAELLA MIXTA": "GEMISCHTE PAELLA",
+        "CROQUETAS CASERAS": "HAUSGEMACHTE KROKETTEN",
+        "CROQUETAS DE JAMÓN": "SCHINKENKROKETTEN",
+        "CROQUETAS DE POLLO": "HÄHNCHENKROKETTEN",
+        "PATATAS BRAVAS": "SCHARFE KARTOFFELN (PATATAS BRAVAS)",
+        "PATATAS ALIOLI": "KARTOFFELN MIT KNOBLAUCHMAYONNAISE",
+        "CHIPIRONES A LA PLANCHA": "GEGRILLTE BABY-TINTENFISCHE",
+        "CHIPIRONES FRITOS": "FRITTIERTE BABY-TINTENFISCHE",
+        "PULPO A LA GALLEGA": "OKTOPUS NACH GALICISCHER ART",
+        "LOMO A LA PLANCHA": "GEGRILLTES SCHWEINEKOTELETT",
+        "LOMO CON PATATAS": "SCHWEINELENDE MIT POMMES",
+        "MERLUZA A LA PLANCHA": "GEGRILLTER SEEHECHT",
+        "MERLUZA REBOZADA": "PANIERTER SEEHECHT",
+        "POLLO ASADO": "GEBRATENES HÄHNCHEN",
+        "POLLO AL AJILLO": "KNOBLAUCHHÄHNCHEN",
+        "ENSALADA CÉSAR": "CAESAR SALAT",
+        "SOPA DE FIDEOS": "NUDELSUPPE",
+        "SOPA DE PESCADO": "FISCHSUPPE",
+        "GAZPACHO": "GAZPACHO (KALTE TOMATENSUPPE)",
+        "LASAÑA": "LASAGNE",
+        "PIZZA": "PIZZA",
+        "HAMBURGUESA": "HAMBURGER",
+        "HAMBURGUESA CON PATATAS": "HAMBURGER MIT POMMES",
+        "PASTA CARBONARA": "PASTA CARBONARA",
+        "PASTA BOLOÑESA": "PASTA BOLOGNESE",
+        "EMPANADA GALLEGA": "GALICISCHE EMPANADA (GEFÜLLTE TEIGTASCHE)",
+        "CHORIZO A LA PLANCHA": "GEGRILLTE CHORIZO",
+        "JAMÓN IBÉRICO": "IBERISCHER SCHINKEN",
+        "TABLA DE QUESOS": "KÄSEPLATTE",
+        "TARTA DE QUESO": "KÄSEKUCHEN",
+        "TARTA DE SANTIAGO": "SANTIAGO-MANDELKUCHEN",
+        "FLAN CASERO": "HAUSGEMACHTER FLAN",
+        "HELADO": "EIS",
+        "FRUTA DEL TIEMPO": "SAISONALES OBST",
+        "COCIDO GALLEGO": "GALICISCHER EINTOPF",
+        "CALAMARES A LA ROMANA": "FRITTIERTE TINTENFISCHRINGE",
+        "BOQUERONES FRITOS": "FRITTIERTE SARDELLEN",
+        "BOQUERONES EN VINAGRE": "MARINIERTE SARDELLEN (ESSIG)",
+        "PIMIENTOS DE PADRÓN": "PADRÓN-PAPRIKA",
+        "PAN CON TOMATE": "BROT MIT TOMATE",
+        "SOLOMILLO DE CERDO": "SCHWEINEFILET",
+        "SOLOMILLO DE TERNERA": "RINDERFILET",
+        "COSTILLAS": "RIPPCHEN",
+        "SALMÓN A LA PLANCHA": "GEGRILLTER LACHS"
       },
       it: {
         "MENÚ DEL DÍA": "MENU DEL GIORNO",
@@ -877,9 +1032,349 @@
         "MILANESA DE POLLO O TERNERA CON PATATAS O ENSALADA": "COTOLETTA DI POLLO/VITELLO PATATE O INSALATA",
         "ALBÓNDIGAS CON ARROZ": "POLPETTE CON RISO",
         "ALBÓNDIGAS CASERAS": "POLPETTE DELLA CASA",
-        "FABADA": "ZUPPA DI FAGIOLI ASTURIANA"
+        "FABADA": "ZUPPA DI FAGIOLI ASTURIANA",
+        "PAELLA": "PAELLA",
+        "PAELLA DE MARISCO": "PAELLA DI MARE",
+        "PAELLA MIXTA": "PAELLA MISTA",
+        "CROQUETAS CASERAS": "CROCCHETTE FATTE IN CASA",
+        "CROQUETAS DE JAMÓN": "CROCCHETTE DI PROSCIUTTO",
+        "CROQUETAS DE POLLO": "CROCCHETTE DI POLLO",
+        "PATATAS BRAVAS": "PATATE PICCANTI (PATATAS BRAVAS)",
+        "PATATAS ALIOLI": "PATATE CON MAIONESE ALL'AGLIO",
+        "CHIPIRONES A LA PLANCHA": "CALAMARETTI ALLA PIASTRA",
+        "CHIPIRONES FRITOS": "CALAMARETTI FRITTI",
+        "PULPO A LA GALLEGA": "POLPO ALLA GALIZIANA",
+        "LOMO A LA PLANCHA": "LOMBO DI MAIALE ALLA PIASTRA",
+        "LOMO CON PATATAS": "LOMBO DI MAIALE CON PATATE",
+        "MERLUZA A LA PLANCHA": "NASELLO ALLA PIASTRA",
+        "MERLUZA REBOZADA": "NASELLO IMPANATO",
+        "POLLO ASADO": "POLLO ARROSTO",
+        "POLLO AL AJILLO": "POLLO ALL'AGLIO",
+        "ENSALADA CÉSAR": "INSALATA CESARE",
+        "SOPA DE FIDEOS": "ZUPPA DI PASTINA",
+        "SOPA DE PESCADO": "ZUPPA DI PESCE",
+        "GAZPACHO": "GAZPACHO (ZUPPA FREDDA DI POMODORO)",
+        "LASAÑA": "LASAGNE",
+        "PIZZA": "PIZZA",
+        "HAMBURGUESA": "HAMBURGER",
+        "HAMBURGUESA CON PATATAS": "HAMBURGER CON PATATINE",
+        "PASTA CARBONARA": "PASTA ALLA CARBONARA",
+        "PASTA BOLOÑESA": "PASTA ALLA BOLOGNESE",
+        "EMPANADA GALLEGA": "EMPANADA GALIZIANA (TORTA SALATA)",
+        "CHORIZO A LA PLANCHA": "CHORIZO ALLA PIASTRA",
+        "JAMÓN IBÉRICO": "PROSCIUTTO IBERICO",
+        "TABLA DE QUESOS": "TAGLIERE DI FORMAGGI",
+        "TARTA DE QUESO": "CHEESECAKE",
+        "TARTA DE SANTIAGO": "TORTA DI MANDORLE DI SANTIAGO",
+        "FLAN CASERO": "FLAN FATTO IN CASA",
+        "HELADO": "GELATO",
+        "FRUTA DEL TIEMPO": "FRUTTA DI STAGIONE",
+        "COCIDO GALLEGO": "BOLLITO GALIZIANO",
+        "CALAMARES A LA ROMANA": "CALAMARI FRITTI ALLA ROMANA",
+        "BOQUERONES FRITOS": "ACCIUGHE FRITTE",
+        "BOQUERONES EN VINAGRE": "ACCIUGHE MARINATE ALL'ACETO",
+        "PIMIENTOS DE PADRÓN": "PEPERONCINI DI PADRÓN",
+        "PAN CON TOMATE": "PANE CON POMODORO",
+        "SOLOMILLO DE CERDO": "FILETTO DI MAIALE",
+        "SOLOMILLO DE TERNERA": "FILETTO DI MANZO",
+        "COSTILLAS": "COSTINE",
+        "SALMÓN A LA PLANCHA": "SALMONE ALLA PIASTRA"
       }
     };
+
+    // Normaliza un texto para usarlo como clave de búsqueda: mayúsculas, sin espacios
+    // duplicados ni espacios "sueltos" junto a paréntesis/puntuación. Así, aunque el
+    // usuario escriba un plato con espacios/puntuación ligeramente distintos a como
+    // está en el diccionario, la traducción se encuentra igualmente.
+    function normalizeDishKey(text) {
+      if (!text) return '';
+      return text
+        .toString()
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*([(),.;:])\s*/g, '$1')
+        .replace(/\.$/, '');
+    }
+
+    // Índice normalizado del diccionario, construido una sola vez al cargar la página.
+    const multiDictionaryIndex = {};
+    Object.keys(multiDictionary).forEach(lang => {
+      multiDictionaryIndex[lang] = {};
+      Object.keys(multiDictionary[lang]).forEach(key => {
+        multiDictionaryIndex[lang][normalizeDishKey(key)] = multiDictionary[lang][key];
+      });
+    });
+
+    function lookupDictionary(lang, text) {
+      const idx = multiDictionaryIndex[lang];
+      if (!idx) return null;
+      return idx[normalizeDishKey(text)] || null;
+    }
+
+    // ---------------------------------------------------------------------
+    // Traductor por composición: vocabulario de cocina (ingredientes,
+    // preparaciones, conectores) para poder traducir CUALQUIER combinación
+    // razonable ("SOLOMILLO DE CERDO CON PATATAS Y ENSALADA", etc.) sin
+    // depender de internet. Se usa como red de seguridad cuando el
+    // traductor online falla (sin conexión en el bar, límite de la API...).
+    // El traductor online (más abajo) sigue siendo el que traduce
+    // literalmente CUALQUIER texto que se escriba, no solo platos.
+    // ---------------------------------------------------------------------
+    const ingredientDict = {
+      "POLLO": {en:"CHICKEN", fr:"POULET", de:"HÄHNCHEN", it:"POLLO"},
+      "TERNERA": {en:"BEEF", fr:"BŒUF", de:"RINDFLEISCH", it:"MANZO"},
+      "VACA": {en:"BEEF", fr:"BŒUF", de:"RINDFLEISCH", it:"MANZO"},
+      "CERDO": {en:"PORK", fr:"PORC", de:"SCHWEINEFLEISCH", it:"MAIALE"},
+      "PESCADO": {en:"FISH", fr:"POISSON", de:"FISCH", it:"PESCE"},
+      "MARISCO": {en:"SEAFOOD", fr:"FRUITS DE MER", de:"MEERESFRÜCHTE", it:"FRUTTI DI MARE"},
+      "MARISCOS": {en:"SEAFOOD", fr:"FRUITS DE MER", de:"MEERESFRÜCHTE", it:"FRUTTI DI MARE"},
+      "CARNE": {en:"MEAT", fr:"VIANDE", de:"FLEISCH", it:"CARNE"},
+      "CONEJO": {en:"RABBIT", fr:"LAPIN", de:"KANINCHEN", it:"CONIGLIO"},
+      "PAVO": {en:"TURKEY", fr:"DINDE", de:"PUTE", it:"TACCHINO"},
+      "CORDERO": {en:"LAMB", fr:"AGNEAU", de:"LAMM", it:"AGNELLO"},
+      "JAMÓN": {en:"HAM", fr:"JAMBON", de:"SCHINKEN", it:"PROSCIUTTO"},
+      "CHORIZO": {en:"CHORIZO", fr:"CHORIZO", de:"CHORIZO-WURST", it:"CHORIZO"},
+      "MORCILLA": {en:"BLACK PUDDING", fr:"BOUDIN NOIR", de:"BLUTWURST", it:"SANGUINACCIO"},
+      "LOMO": {en:"PORK LOIN", fr:"ÉCHINE DE PORC", de:"SCHWEINELENDE", it:"LOMBO DI MAIALE"},
+      "SOLOMILLO": {en:"TENDERLOIN", fr:"FILET", de:"FILET", it:"FILETTO"},
+      "COSTILLAS": {en:"RIBS", fr:"TRAVERS DE PORC", de:"RIPPCHEN", it:"COSTINE"},
+      "ALBÓNDIGAS": {en:"MEATBALLS", fr:"BOULETTES DE VIANDE", de:"FLEISCHBÄLLCHEN", it:"POLPETTE"},
+      "HUEVOS": {en:"EGGS", fr:"ŒUFS", de:"EIER", it:"UOVA"},
+      "HUEVO": {en:"EGG", fr:"ŒUF", de:"EI", it:"UOVO"},
+      "QUESO": {en:"CHEESE", fr:"FROMAGE", de:"KÄSE", it:"FORMAGGIO"},
+      "GAMBAS": {en:"PRAWNS", fr:"CREVETTES", de:"GARNELEN", it:"GAMBERI"},
+      "LANGOSTINOS": {en:"KING PRAWNS", fr:"LANGOUSTINES", de:"GARNELEN", it:"GAMBERONI"},
+      "CALAMARES": {en:"SQUID", fr:"CALMARS", de:"TINTENFISCHRINGE", it:"CALAMARI"},
+      "CHIPIRONES": {en:"BABY SQUID", fr:"ENCORNETS", de:"BABY-TINTENFISCHE", it:"CALAMARETTI"},
+      "PULPO": {en:"OCTOPUS", fr:"POULPE", de:"OKTOPUS", it:"POLPO"},
+      "SEPIA": {en:"CUTTLEFISH", fr:"SEICHE", de:"SEPIA", it:"SEPPIA"},
+      "MEJILLONES": {en:"MUSSELS", fr:"MOULES", de:"MUSCHELN", it:"COZZE"},
+      "ALMEJAS": {en:"CLAMS", fr:"PALOURDES", de:"VENUSMUSCHELN", it:"VONGOLE"},
+      "BERBERECHOS": {en:"COCKLES", fr:"COQUES", de:"HERZMUSCHELN", it:"VONGOLE"},
+      "NAVAJAS": {en:"RAZOR CLAMS", fr:"COUTEAUX DE MER", de:"MESSERMUSCHELN", it:"CANNOLICCHI"},
+      "VIEIRAS": {en:"SCALLOPS", fr:"COQUILLES SAINT-JACQUES", de:"JAKOBSMUSCHELN", it:"CAPESANTE"},
+      "MERLUZA": {en:"HAKE", fr:"COLIN", de:"SEEHECHT", it:"NASELLO"},
+      "BACALAO": {en:"COD", fr:"MORUE", de:"KABELJAU", it:"BACCALÀ"},
+      "SALMÓN": {en:"SALMON", fr:"SAUMON", de:"LACHS", it:"SALMONE"},
+      "ATÚN": {en:"TUNA", fr:"THON", de:"THUNFISCH", it:"TONNO"},
+      "TRUCHA": {en:"TROUT", fr:"TRUITE", de:"FORELLE", it:"TROTA"},
+      "LUBINA": {en:"SEA BASS", fr:"LOUP DE MER", de:"WOLFSBARSCH", it:"BRANZINO"},
+      "DORADA": {en:"SEA BREAM", fr:"DAURADE", de:"DORADE", it:"ORATA"},
+      "RAPE": {en:"MONKFISH", fr:"LOTTE", de:"SEETEUFEL", it:"RANA PESCATRICE"},
+      "BOQUERONES": {en:"ANCHOVIES", fr:"ANCHOIS", de:"SARDELLEN", it:"ACCIUGHE"},
+      "SARDINAS": {en:"SARDINES", fr:"SARDINES", de:"SARDINEN", it:"SARDINE"},
+      "ARROZ": {en:"RICE", fr:"RIZ", de:"REIS", it:"RISO"},
+      "PATATAS": {en:"POTATOES", fr:"POMMES DE TERRE", de:"KARTOFFELN", it:"PATATE"},
+      "PATATA": {en:"POTATO", fr:"POMME DE TERRE", de:"KARTOFFEL", it:"PATATA"},
+      "PASTA": {en:"PASTA", fr:"PÂTES", de:"PASTA", it:"PASTA"},
+      "LENTEJAS": {en:"LENTILS", fr:"LENTILLES", de:"LINSEN", it:"LENTICCHIE"},
+      "GARBANZOS": {en:"CHICKPEAS", fr:"POIS CHICHES", de:"KICHERERBSEN", it:"CECI"},
+      "ALUBIAS": {en:"BEANS", fr:"HARICOTS", de:"BOHNEN", it:"FAGIOLI"},
+      "JUDÍAS": {en:"BEANS", fr:"HARICOTS", de:"BOHNEN", it:"FAGIOLI"},
+      "ESPINACAS": {en:"SPINACH", fr:"ÉPINARDS", de:"SPINAT", it:"SPINACI"},
+      "SETAS": {en:"MUSHROOMS", fr:"CHAMPIGNONS", de:"PILZE", it:"FUNGHI"},
+      "CHAMPIÑONES": {en:"MUSHROOMS", fr:"CHAMPIGNONS", de:"CHAMPIGNONS", it:"FUNGHI"},
+      "ESPÁRRAGOS": {en:"ASPARAGUS", fr:"ASPERGES", de:"SPARGEL", it:"ASPARAGI"},
+      "ALCACHOFAS": {en:"ARTICHOKES", fr:"ARTICHAUTS", de:"ARTISCHOCKEN", it:"CARCIOFI"},
+      "PIMIENTOS": {en:"PEPPERS", fr:"POIVRONS", de:"PAPRIKA", it:"PEPERONI"},
+      "TOMATE": {en:"TOMATO", fr:"TOMATE", de:"TOMATE", it:"POMODORO"},
+      "CEBOLLA": {en:"ONION", fr:"OIGNON", de:"ZWIEBEL", it:"CIPOLLA"},
+      "AJO": {en:"GARLIC", fr:"AIL", de:"KNOBLAUCH", it:"AGLIO"},
+      "ENSALADA": {en:"SALAD", fr:"SALADE", de:"SALAT", it:"INSALATA"},
+      "SOPA": {en:"SOUP", fr:"SOUPE", de:"SUPPE", it:"ZUPPA"},
+      "CREMA": {en:"CREAM SOUP", fr:"VELOUTÉ", de:"CREMESUPPE", it:"VELLUTATA"},
+      "CALDO": {en:"BROTH", fr:"BOUILLON", de:"BRÜHE", it:"BRODO"},
+      "CROQUETAS": {en:"CROQUETTES", fr:"CROQUETTES", de:"KROKETTEN", it:"CROCCHETTE"},
+      "EMPANADA": {en:"SAVORY PIE", fr:"EMPANADA", de:"GEFÜLLTE TEIGTASCHE", it:"TORTA SALATA"},
+      "TORTILLA": {en:"SPANISH OMELETTE", fr:"OMELETTE ESPAGNOLE", de:"SPANISCHES OMELETT", it:"FRITTATA"},
+      "FILETE": {en:"FILLET", fr:"FILET", de:"FILET", it:"FILETTO"},
+      "MILANESA": {en:"BREADED CUTLET", fr:"ESCALOPE PANÉE", de:"PANIERTES SCHNITZEL", it:"COTOLETTA"},
+      "TARTA": {en:"CAKE", fr:"TARTE", de:"KUCHEN", it:"TORTA"},
+      "FLAN": {en:"FLAN", fr:"FLAN", de:"KARAMELLPUDDING", it:"BUDINO AL CARAMELLO"},
+      "HELADO": {en:"ICE CREAM", fr:"GLACE", de:"EIS", it:"GELATO"},
+      "FRUTA": {en:"FRUIT", fr:"FRUIT", de:"OBST", it:"FRUTTA"},
+      "NATILLAS": {en:"CUSTARD", fr:"CRÈME DESSERT", de:"PUDDING", it:"CREMA"},
+      "BIZCOCHO": {en:"SPONGE CAKE", fr:"GÂTEAU", de:"KUCHEN", it:"PAN DI SPAGNA"},
+      "VERDURAS": {en:"VEGETABLES", fr:"LÉGUMES", de:"GEMÜSE", it:"VERDURE"}
+    };
+
+    const prepWordDict = {
+      "ASADO": {en:"ROASTED", fr:"RÔTI", de:"GEBRATEN", it:"ARROSTO"},
+      "ASADA": {en:"ROASTED", fr:"RÔTIE", de:"GEBRATEN", it:"ARROSTO"},
+      "ASADOS": {en:"ROASTED", fr:"RÔTIS", de:"GEBRATEN", it:"ARROSTO"},
+      "ASADAS": {en:"ROASTED", fr:"RÔTIES", de:"GEBRATEN", it:"ARROSTO"},
+      "FRITO": {en:"FRIED", fr:"FRIT", de:"FRITTIERT", it:"FRITTO"},
+      "FRITA": {en:"FRIED", fr:"FRITE", de:"FRITTIERT", it:"FRITTA"},
+      "FRITOS": {en:"FRIED", fr:"FRITS", de:"FRITTIERT", it:"FRITTI"},
+      "FRITAS": {en:"FRIED", fr:"FRITES", de:"FRITTIERT", it:"FRITTE"},
+      "COCIDO": {en:"BOILED", fr:"BOUILLI", de:"GEKOCHT", it:"LESSATO"},
+      "COCIDA": {en:"BOILED", fr:"BOUILLIE", de:"GEKOCHT", it:"LESSATA"},
+      "COCIDOS": {en:"BOILED", fr:"BOUILLIS", de:"GEKOCHT", it:"LESSATI"},
+      "COCIDAS": {en:"BOILED", fr:"BOUILLIES", de:"GEKOCHT", it:"LESSATE"},
+      "GUISADO": {en:"STEWED", fr:"EN RAGOÛT", de:"GESCHMORT", it:"IN UMIDO"},
+      "GUISADA": {en:"STEWED", fr:"EN RAGOÛT", de:"GESCHMORT", it:"IN UMIDO"},
+      "GUISADOS": {en:"STEWED", fr:"EN RAGOÛT", de:"GESCHMORT", it:"IN UMIDO"},
+      "GUISADAS": {en:"STEWED", fr:"EN RAGOÛT", de:"GESCHMORT", it:"IN UMIDO"},
+      "REBOZADO": {en:"BATTERED", fr:"PANÉ", de:"PANIERT", it:"IMPANATO"},
+      "REBOZADA": {en:"BATTERED", fr:"PANÉE", de:"PANIERT", it:"IMPANATA"},
+      "REBOZADOS": {en:"BATTERED", fr:"PANÉS", de:"PANIERT", it:"IMPANATI"},
+      "REBOZADAS": {en:"BATTERED", fr:"PANÉES", de:"PANIERT", it:"IMPANATE"},
+      "RELLENO": {en:"STUFFED", fr:"FARCI", de:"GEFÜLLT", it:"RIPIENO"},
+      "RELLENA": {en:"STUFFED", fr:"FARCIE", de:"GEFÜLLT", it:"RIPIENA"},
+      "RELLENOS": {en:"STUFFED", fr:"FARCIS", de:"GEFÜLLT", it:"RIPIENI"},
+      "RELLENAS": {en:"STUFFED", fr:"FARCIES", de:"GEFÜLLT", it:"RIPIENE"},
+      "GRATINADO": {en:"AU GRATIN", fr:"GRATINÉ", de:"ÜBERBACKEN", it:"GRATINATO"},
+      "GRATINADA": {en:"AU GRATIN", fr:"GRATINÉE", de:"ÜBERBACKEN", it:"GRATINATA"},
+      "AHUMADO": {en:"SMOKED", fr:"FUMÉ", de:"GERÄUCHERT", it:"AFFUMICATO"},
+      "AHUMADA": {en:"SMOKED", fr:"FUMÉE", de:"GERÄUCHERT", it:"AFFUMICATA"},
+      "MARINADO": {en:"MARINATED", fr:"MARINÉ", de:"MARINIERT", it:"MARINATO"},
+      "MARINADA": {en:"MARINATED", fr:"MARINÉE", de:"MARINIERT", it:"MARINATA"},
+      "PICANTE": {en:"SPICY", fr:"ÉPICÉ", de:"SCHARF", it:"PICCANTE"},
+      "PICANTES": {en:"SPICY", fr:"ÉPICÉS", de:"SCHARF", it:"PICCANTI"},
+      "CASERO": {en:"HOMEMADE", fr:"MAISON", de:"HAUSGEMACHT", it:"FATTO IN CASA"},
+      "CASERA": {en:"HOMEMADE", fr:"MAISON", de:"HAUSGEMACHT", it:"FATTA IN CASA"},
+      "CASEROS": {en:"HOMEMADE", fr:"MAISON", de:"HAUSGEMACHT", it:"FATTI IN CASA"},
+      "CASERAS": {en:"HOMEMADE", fr:"MAISON", de:"HAUSGEMACHT", it:"FATTE IN CASA"},
+      "SALTEADO": {en:"SAUTÉED", fr:"SAUTÉ", de:"SAUTIERT", it:"SALTATO"},
+      "SALTEADA": {en:"SAUTÉED", fr:"SAUTÉE", de:"SAUTIERT", it:"SALTATA"},
+      "SALTEADOS": {en:"SAUTÉED", fr:"SAUTÉS", de:"SAUTIERT", it:"SALTATI"},
+      "SALTEADAS": {en:"SAUTÉED", fr:"SAUTÉES", de:"SAUTIERT", it:"SALTATE"}
+    };
+
+    // style "adj": funciona como adjetivo, va DELANTE del plato en EN/DE.
+    // style "pp": es una frase preposicional ("con ajo", "en salsa"...), va
+    // SIEMPRE detrás del plato (en los 4 idiomas), como en español.
+    const prepPhraseDict = {
+      "A LA PLANCHA": {en:"GRILLED", fr:"GRILLÉ", de:"GEGRILLT", it:"ALLA PIASTRA", style:"adj"},
+      "A LA PARRILLA": {en:"CHARCOAL-GRILLED", fr:"GRILLÉ AU CHARBON", de:"VOM GRILL", it:"ALLA GRIGLIA", style:"adj"},
+      "AL HORNO": {en:"ROASTED", fr:"AU FOUR", de:"GEBACKEN", it:"AL FORNO", style:"adj"},
+      "A LA ROMANA": {en:"BATTERED & FRIED (ROMANA)", fr:"À LA ROMAINE", de:"NACH RÖMISCHER ART PANIERT", it:"ALLA ROMANA", style:"adj"},
+      "AL AJILLO": {en:"WITH GARLIC", fr:"À L'AIL", de:"MIT KNOBLAUCH", it:"ALL'AGLIO", style:"pp"},
+      "AL VAPOR": {en:"STEAMED", fr:"À LA VAPEUR", de:"GEDÄMPFT", it:"AL VAPORE", style:"adj"},
+      "EN SALSA": {en:"IN SAUCE", fr:"EN SAUCE", de:"IN SOSSE", it:"IN SALSA", style:"pp"},
+      "A LA GALLEGA": {en:"GALICIAN-STYLE", fr:"À LA GALICIENNE", de:"NACH GALICISCHER ART", it:"ALLA GALIZIANA", style:"pp"},
+      "A LA VASCA": {en:"BASQUE-STYLE", fr:"À LA BASQUE", de:"NACH BASKISCHER ART", it:"ALLA BASCA", style:"pp"},
+      "EN SU TINTA": {en:"IN ITS INK", fr:"DANS SON ENCRE", de:"IN DER EIGENEN TINTE", it:"NEL SUO NERO", style:"pp"},
+      "EN VINAGRE": {en:"MARINATED IN VINEGAR", fr:"AU VINAIGRE", de:"IN ESSIG MARINIERT", it:"SOTT'ACETO", style:"pp"}
+    };
+
+    const connectorDict = {
+      "CON": {en:"WITH", fr:"AVEC", de:"MIT", it:"CON"},
+      "SIN": {en:"WITHOUT", fr:"SANS", de:"OHNE", it:"SENZA"},
+      "Y": {en:"AND", fr:"ET", de:"UND", it:"E"},
+      "O": {en:"OR", fr:"OU", de:"ODER", it:"O"}
+    };
+
+    function splitTop(text, connector) {
+      const marker = ` ${connector} `;
+      const idx = text.indexOf(marker);
+      if (idx === -1) return null;
+      return [text.slice(0, idx).trim(), text.slice(idx + marker.length).trim()];
+    }
+
+    function translateSimpleList(text, lang) {
+      const parts = text.split(/\s+(Y|O)\s+/);
+      if (parts.length === 1) return null;
+      let out = '';
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 1) {
+          out += ` ${connectorDict[parts[i]][lang]} `;
+        } else {
+          out += translateComposed(parts[i], lang).text;
+        }
+      }
+      return out.trim();
+    }
+
+    function stripPrepPhrase(text) {
+      const keys = Object.keys(prepPhraseDict).sort((a, b) => b.length - a.length);
+      for (const key of keys) {
+        const idx = text.indexOf(key);
+        if (idx !== -1) {
+          const stem = (text.slice(0, idx) + ' ' + text.slice(idx + key.length)).replace(/\s+/g, ' ').trim();
+          return { stem, phraseKey: key };
+        }
+      }
+      return null;
+    }
+
+    function translateStem(stem, lang) {
+      if (!stem) return { text: '', coverage: 'full' };
+
+      const listTranslation = translateSimpleList(stem, lang);
+      if (listTranslation !== null) return { text: listTranslation, coverage: 'partial' };
+
+      const words = stem.split(' ');
+      if (words.length >= 2) {
+        const last = words[words.length - 1];
+        if (prepWordDict[last]) {
+          const rest = words.slice(0, -1).join(' ');
+          const restT = translateStem(rest, lang);
+          const adjT = prepWordDict[last][lang];
+          const combined = (lang === 'en' || lang === 'de') ? `${adjT} ${restT.text}` : `${restT.text} ${adjT}`;
+          return { text: combined.trim(), coverage: restT.coverage };
+        }
+      }
+
+      let coverage = 'full';
+      let anyMatch = false;
+      const translatedWords = words.map(w => {
+        if (ingredientDict[w]) { anyMatch = true; return ingredientDict[w][lang]; }
+        if (prepWordDict[w]) { anyMatch = true; return prepWordDict[w][lang]; }
+        coverage = 'partial';
+        return w;
+      });
+      if (!anyMatch) coverage = 'none';
+      return { text: translatedWords.join(' '), coverage };
+    }
+
+    function translateComposed(text, lang) {
+      text = (text || '').toString().trim().toUpperCase().replace(/\s+/g, ' ');
+      if (!text) return { text: '', coverage: 'full' };
+
+      const conSplit = splitTop(text, 'CON');
+      if (conSplit) {
+        const a = translateComposed(conSplit[0], lang);
+        const b = translateComposed(conSplit[1], lang);
+        const coverage = (a.coverage === 'none' && b.coverage === 'none') ? 'none' : (a.coverage === 'full' && b.coverage === 'full') ? 'full' : 'partial';
+        return { text: `${a.text} ${connectorDict.CON[lang]} ${b.text}`, coverage };
+      }
+      const sinSplit = splitTop(text, 'SIN');
+      if (sinSplit) {
+        const a = translateComposed(sinSplit[0], lang);
+        const b = translateComposed(sinSplit[1], lang);
+        const coverage = (a.coverage === 'none' && b.coverage === 'none') ? 'none' : (a.coverage === 'full' && b.coverage === 'full') ? 'full' : 'partial';
+        return { text: `${a.text} ${connectorDict.SIN[lang]} ${b.text}`, coverage };
+      }
+
+      const deIdx = text.indexOf(' DE ');
+      if (deIdx !== -1) {
+        const a = text.slice(0, deIdx).trim();
+        const b = text.slice(deIdx + 4).trim();
+        const aT = translateStem(a, lang);
+        const bT = translateComposed(b, lang);
+        const coverage = (aT.coverage === 'none' && bT.coverage === 'none') ? 'none' : (aT.coverage === 'full' && bT.coverage === 'full') ? 'full' : 'partial';
+        let combined;
+        if (lang === 'en' || lang === 'de') combined = `${bT.text} ${aT.text}`;
+        else if (lang === 'fr') combined = `${aT.text} DE ${bT.text}`;
+        else combined = `${aT.text} DI ${bT.text}`;
+        return { text: combined.trim(), coverage };
+      }
+
+      const stripped = stripPrepPhrase(text);
+      if (stripped) {
+        const stemT = translateStem(stripped.stem, lang);
+        const entry = prepPhraseDict[stripped.phraseKey];
+        const phraseT = entry[lang];
+        const prefixStyle = entry.style === 'adj' && (lang === 'en' || lang === 'de');
+        const combined = prefixStyle ? `${phraseT} ${stemT.text}` : `${stemT.text} ${phraseT}`;
+        const coverage = stemT.coverage === 'full' ? 'full' : 'partial';
+        return { text: combined.trim(), coverage };
+      }
+
+      return translateStem(text, lang);
+    }
 
     // Initialize Page & Load Persistent State
     document.addEventListener('DOMContentLoaded', () => {
@@ -890,8 +1385,10 @@
     function attachInputListeners() {
       document.querySelectorAll('input').forEach(input => {
         input.addEventListener('input', () => {
+          // Mientras se está viendo/editando en Español, cada tecleo actualiza
+          // inmediatamente el "original" que se usará como base para traducir.
           if (currentLanguage === 'es') {
-            originalSpanishData = null;
+            originalSpanishData = getMenuData();
           }
           saveData();
           updatePreviewText();
@@ -924,12 +1421,16 @@
     }
 
     function clearStep(step) {
+      if (currentLanguage !== 'es') {
+        showToast('Vuelve a Español (bandera ES) para poder editar o borrar los platos.');
+        return;
+      }
       if (step === 1) {
         document.querySelectorAll('.primer-input').forEach(inp => inp.value = '');
       } else if (step === 2) {
         document.querySelectorAll('.segundo-input').forEach(inp => inp.value = '');
       }
-      originalSpanishData = null;
+      originalSpanishData = getMenuData();
       saveData();
       showToast('Campos borrados correctamente');
     }
@@ -953,68 +1454,144 @@
       return '9pt';
     }
 
-    async function translateTextToLang(text, lang) {
-      if (!text || text.trim() === '' || lang === 'es') return text;
-      const clean = text.trim().toUpperCase();
-      
-      const dict = multiDictionary[lang];
-      if (dict && dict[clean]) return dict[clean];
-
+    // Llama al traductor online (MyMemory). Traduce CUALQUIER texto que se
+    // escriba, no solo platos de la lista — es el motor principal para que
+    // "se pueda traducir lo que se ponga". Devuelve null si falla o no hay
+    // conexión, para que quien llame pueda usar un plan B.
+    async function translateOnline(text, lang) {
       try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=es|${lang}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=es|${lang}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) return null;
         const json = await res.json();
-        if (json && json.responseData && json.responseData.translatedText) {
+        if (json && json.responseData && json.responseData.translatedText && !/MYMEMORY WARNING/i.test(json.responseData.translatedText)) {
           return json.responseData.translatedText.toUpperCase();
         }
       } catch (e) {
         console.log(`Translation API error (${lang}):`, e);
       }
-      return clean;
+      return null;
+    }
+
+    // Traduce cualquier texto (plato, cabecera, nota, lo que sea) en este orden:
+    //   1) Diccionario exacto de platos con nombre propio -> instantáneo y muy preciso.
+    //   2) Traductor online -> traduce literalmente CUALQUIER texto, no solo platos.
+    //   3) Sin conexión / falla el online -> traductor por composición (vocabulario
+    //      de cocina), como red de seguridad para que los platos típicos se sigan
+    //      traduciendo aunque el bar no tenga wifi ese día.
+    //   4) Si nada de lo anterior reconoce el texto, se deja en español y se avisa.
+    async function translateTextToLang(text, lang) {
+      if (!text || text.trim() === '' || lang === 'es') return { text: text, translated: true };
+      const clean = text.trim().toUpperCase();
+
+      const direct = lookupDictionary(lang, clean);
+      if (direct) return { text: direct, translated: true };
+
+      const online = await translateOnline(clean, lang);
+      if (online) return { text: online, translated: true };
+
+      const composed = translateComposed(clean, lang);
+      if (composed.coverage !== 'none') return { text: composed.text, translated: true };
+
+      // No se encontró en el diccionario, ni el traductor online ni el de
+      // composición reconocieron el texto: se deja en español para no
+      // perder el plato, pero se marca como "no traducido" para avisar.
+      return { text: clean, translated: false };
+    }
+
+    function syncLanguagePills(lang) {
+      ['es', 'en', 'fr', 'de', 'it'].forEach(l => {
+        const p1 = document.getElementById(`pill-${l}`);
+        if (p1) p1.classList.toggle('active', l === lang);
+        const p3 = document.getElementById(`pill3-${l}`);
+        if (p3) p3.classList.toggle('active', l === lang);
+      });
+    }
+
+    // Bloquea la edición manual mientras se está viendo un idioma traducido:
+    // así se evita que un cambio de idioma posterior descarte/mezcle ediciones
+    // hechas sobre texto ya traducido (la causa del "no se restablece a español").
+    function setEditableState() {
+      const editable = currentLanguage === 'es';
+      document.querySelectorAll('.primer-input, .segundo-input, #input-header-title').forEach(inp => {
+        inp.readOnly = !editable;
+        inp.classList.toggle('lang-readonly', !editable);
+      });
+      document.querySelectorAll('.btn-clear-row').forEach(btn => {
+        btn.disabled = !editable;
+      });
+    }
+
+    function applySpanishData() {
+      document.getElementById('input-header-title').value = originalSpanishData.headerTitle || 'MENÚ DEL DÍA';
+      const pInputs = document.querySelectorAll('.primer-input');
+      pInputs.forEach((inp, idx) => { inp.value = (originalSpanishData.primeros && originalSpanishData.primeros[idx]) || ''; });
+      const sInputs = document.querySelectorAll('.segundo-input');
+      sInputs.forEach((inp, idx) => { inp.value = (originalSpanishData.segundos && originalSpanishData.segundos[idx]) || ''; });
     }
 
     async function changeLanguage(targetLang) {
+      // Solo se confía en el contenido actual de los campos como "español
+      // original" si justo ahora se está mostrando español. Si se captura el
+      // contenido mientras se ve un idioma ya traducido, ese texto traducido
+      // quedaría mal etiquetado como español y contaminaría el resto de
+      // traducciones (el bug de "se quedan los otros idiomas").
+      if (currentLanguage === 'es') {
+        originalSpanishData = getMenuData();
+      }
       if (!originalSpanishData) {
+        // Red de seguridad para un estado inicial inesperado: mejor usar lo
+        // que haya en pantalla que dejar la app sin datos.
         originalSpanishData = getMenuData();
       }
 
       showToast(`Cambiando idioma a ${targetLang.toUpperCase()}...`);
+      syncLanguagePills(targetLang);
 
-      ['es', 'en', 'fr', 'de', 'it'].forEach(l => {
-        const p1 = document.getElementById(`pill-${l}`);
-        if (p1) p1.classList.toggle('active', l === targetLang);
-        const p3 = document.getElementById(`pill3-${l}`);
-        if (p3) p3.classList.toggle('active', l === targetLang);
-      });
+      let algunoSinTraducir = false;
 
       if (targetLang === 'es') {
-        document.getElementById('input-header-title').value = originalSpanishData.headerTitle;
-        const pInputs = document.querySelectorAll('.primer-input');
-        originalSpanishData.primeros.forEach((val, idx) => { if (pInputs[idx]) pInputs[idx].value = val; });
-        const sInputs = document.querySelectorAll('.segundo-input');
-        originalSpanishData.segundos.forEach((val, idx) => { if (sInputs[idx]) sInputs[idx].value = val; });
+        applySpanishData();
       } else {
-        const dict = multiDictionary[targetLang] || {};
-        const newHeader = dict[originalSpanishData.headerTitle] || originalSpanishData.headerTitle;
-        document.getElementById('input-header-title').value = newHeader;
+        const headerResult = await translateTextToLang(originalSpanishData.headerTitle || 'MENÚ DEL DÍA', targetLang);
+        document.getElementById('input-header-title').value = headerResult.text;
+        if (!headerResult.translated) algunoSinTraducir = true;
 
         const pInputs = document.querySelectorAll('.primer-input');
         for (let i = 0; i < pInputs.length; i++) {
-          if (originalSpanishData.primeros[i]) {
-            pInputs[i].value = await translateTextToLang(originalSpanishData.primeros[i], targetLang);
+          const original = (originalSpanishData.primeros && originalSpanishData.primeros[i]) || '';
+          if (original) {
+            const result = await translateTextToLang(original, targetLang);
+            pInputs[i].value = result.text;
+            if (!result.translated) algunoSinTraducir = true;
+          } else {
+            pInputs[i].value = '';
           }
         }
 
         const sInputs = document.querySelectorAll('.segundo-input');
         for (let i = 0; i < sInputs.length; i++) {
-          if (originalSpanishData.segundos[i]) {
-            sInputs[i].value = await translateTextToLang(originalSpanishData.segundos[i], targetLang);
+          const original = (originalSpanishData.segundos && originalSpanishData.segundos[i]) || '';
+          if (original) {
+            const result = await translateTextToLang(original, targetLang);
+            sInputs[i].value = result.text;
+            if (!result.translated) algunoSinTraducir = true;
+          } else {
+            sInputs[i].value = '';
           }
         }
       }
 
       currentLanguage = targetLang;
+      setEditableState();
       saveData();
       updatePreviewText();
+
+      if (algunoSinTraducir) {
+        showToast('Algunos platos no se pudieron traducir automáticamente (sin conexión o no reconocidos). Revísalos antes de imprimir.', 5000);
+      }
     }
 
     function generateQRDataUrl(text) {
@@ -1192,10 +1769,19 @@
     }
 
     // Permanent Automatic State Persistence (Ideal for Mobile / APK / Web)
+    // Se guarda SIEMPRE el español original ("es") por separado del idioma
+    // que se esté viendo en ese momento ("lang" + "data"), para poder
+    // reabrir la app exactamente en el mismo idioma y sin perder nunca el
+    // texto en español, aunque se cierre estando en inglés/francés/etc.
     function saveData() {
-      const data = getMenuData();
+      const currentData = getMenuData();
+      if (currentLanguage === 'es') {
+        originalSpanishData = currentData;
+      }
       const payload = {
-        data: data,
+        lang: currentLanguage,
+        es: originalSpanishData || currentData,
+        data: currentData,
         showQr: document.getElementById('chk-show-qr') ? document.getElementById('chk-show-qr').checked : false
       };
       localStorage.setItem('menu_beers_persistent_data', JSON.stringify(payload));
@@ -1203,25 +1789,38 @@
 
     function loadSavedData() {
       const saved = localStorage.getItem('menu_beers_persistent_data') || localStorage.getItem('menu_beers_current') || localStorage.getItem('menu_beers_today');
-      if (!saved) return;
+      if (!saved) { setEditableState(); return; }
       try {
         const payload = JSON.parse(saved);
-        const data = payload.data || payload;
-        
-        if (data.headerTitle) document.getElementById('input-header-title').value = data.headerTitle;
-        if (data.primeros) {
-          const inputs = document.querySelectorAll('.primer-input');
-          data.primeros.forEach((val, idx) => { if (inputs[idx]) inputs[idx].value = val; });
-        }
-        if (data.segundos) {
-          const inputs = document.querySelectorAll('.segundo-input');
-          data.segundos.forEach((val, idx) => { if (inputs[idx]) inputs[idx].value = val; });
-        }
+        // Compatibilidad con guardados antiguos (sin "lang"/"es"): se asume
+        // que lo guardado era español, igual que hacía la versión anterior.
+        const lang = payload.lang || 'es';
+        const esData = payload.es || payload.data || payload;
+
+        originalSpanishData = {
+          headerTitle: esData.headerTitle || 'MENÚ DEL DÍA',
+          primeros: esData.primeros || [],
+          segundos: esData.segundos || []
+        };
+
+        const toShow = (lang === 'es') ? originalSpanishData : (payload.data || originalSpanishData);
+
+        if (toShow.headerTitle) document.getElementById('input-header-title').value = toShow.headerTitle;
+        const pInputs = document.querySelectorAll('.primer-input');
+        (toShow.primeros || []).forEach((val, idx) => { if (pInputs[idx]) pInputs[idx].value = val || ''; });
+        const sInputs = document.querySelectorAll('.segundo-input');
+        (toShow.segundos || []).forEach((val, idx) => { if (sInputs[idx]) sInputs[idx].value = val || ''; });
+
         if (payload.showQr !== undefined && document.getElementById('chk-show-qr')) {
           document.getElementById('chk-show-qr').checked = payload.showQr;
         }
+
+        currentLanguage = lang;
+        syncLanguagePills(lang);
+        setEditableState();
       } catch (e) {
         console.error('Error loading localStorage:', e);
+        setEditableState();
       }
     }
 
@@ -1352,10 +1951,48 @@
         const pdf = await createSinglePagePDF();
         const today = new Date().toISOString().split('T')[0];
         pdf.save(`Menu_Beers_${today}.pdf`);
-        showToast('¡PDF descargado con éxito!');
+        showToast('Si no ves el PDF descargado, usa el botón "Ver como Imagen"');
       } catch (err) {
-        showToast('Error al generar PDF: ' + err.message);
+        showToast('Error al generar PDF. Prueba el botón "Ver como Imagen": ' + err.message);
       }
+    }
+
+    // Alternativa robusta para apps instaladas desde un .apk (WebView):
+    // muchos empaquetadores (AppsGeyser y similares) no saben entregar
+    // archivos descargados por blob/Web Share API dentro de un WebView.
+    // Convertimos la vista previa en una imagen normal <img>, que SIEMPRE
+    // se puede guardar/compartir con "mantener pulsado" porque es una
+    // función nativa del propio WebView de Android (no depende de APIs JS).
+    async function showImageFallback() {
+      try {
+        showToast('Generando imagen...');
+        const paper = document.getElementById('a4-paper');
+        const canvas = await html2canvas(paper, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+        const dataUrl = canvas.toDataURL('image/png');
+        openImageFallbackModal(dataUrl);
+      } catch (err) {
+        showToast('Error al generar la imagen: ' + err.message);
+      }
+    }
+
+    function openImageFallbackModal(dataUrl) {
+      const existing = document.getElementById('image-fallback-modal');
+      if (existing) existing.remove();
+
+      const modal = document.createElement('div');
+      modal.id = 'image-fallback-modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.94);z-index:9999;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:16px;';
+      modal.innerHTML = `
+        <div style="color:#fff;text-align:center;font-weight:700;padding:8px 16px 16px 16px;font-size:0.95rem;line-height:1.4;">
+          Mantén pulsada la imagen y elige "Descargar imagen" o "Compartir"
+        </div>
+        <img src="${dataUrl}" style="max-width:100%;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.5);" alt="Menú del día" />
+        <button onclick="document.getElementById('image-fallback-modal').remove()"
+          style="margin:16px 0 8px 0;padding:12px 28px;border-radius:10px;border:none;background:#ea580c;color:#fff;font-weight:700;font-size:0.95rem;">
+          Cerrar
+        </button>
+      `;
+      document.body.appendChild(modal);
     }
 
     async function shareToCopisteria() {
@@ -1376,24 +2013,23 @@
           });
           showToast('App de envío abierta con éxito');
         } else {
-          showToast('Tu navegador no soporta adjuntar archivos nativamente. Descargando PDF...');
-          downloadPDF();
+          showToast('Este dispositivo no permite adjuntar archivos directamente. Usa "Ver como Imagen" para guardar/compartir.');
         }
       } catch (err) {
         if (err.name !== 'AbortError') {
-          showToast('Error al compartir. Descargando PDF...');
-          downloadPDF();
+          showToast('Error al compartir. Usa el botón "Ver como Imagen" para guardar/compartir.');
         }
       }
     }
 
-    function showToast(msg) {
+    function showToast(msg, duration = 3000) {
       const toast = document.getElementById('toast');
       toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${msg}`;
       toast.classList.add('show');
-      setTimeout(() => {
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 3000);
+      }, duration);
     }
 
     // Auto-scale Preview to fit screen
@@ -1421,10 +2057,6 @@
     }
 
     window.addEventListener('resize', resizePreview);
-    
-    // Initial setup
-    loadData();
-    updateUI();
     resizePreview();
   </script>
   <script>
