@@ -1482,6 +1482,19 @@
     //      de cocina), como red de seguridad para que los platos típicos se sigan
     //      traduciendo aunque el bar no tenga wifi ese día.
     //   4) Si nada de lo anterior reconoce el texto, se deja en español y se avisa.
+    // Cache de traducciones ya resueltas (memoria + localStorage), para no
+    // volver a llamar al traductor online por el mismo texto una y otra vez
+    // (p.ej. al generar los QR de los 4 idiomas justo después de haber
+    // traducido esos mismos platos en pantalla).
+    const translateCache = (() => {
+      try { return JSON.parse(localStorage.getItem('menu_beers_translate_cache') || '{}'); }
+      catch (e) { return {}; }
+    })();
+    function saveTranslateCache() {
+      try { localStorage.setItem('menu_beers_translate_cache', JSON.stringify(translateCache)); }
+      catch (e) { /* almacenamiento lleno o no disponible: no es crítico */ }
+    }
+
     async function translateTextToLang(text, lang) {
       if (!text || text.trim() === '' || lang === 'es') return { text: text, translated: true };
       const clean = text.trim().toUpperCase();
@@ -1489,8 +1502,15 @@
       const direct = lookupDictionary(lang, clean);
       if (direct) return { text: direct, translated: true };
 
+      const cacheKey = lang + '::' + normalizeDishKey(clean);
+      if (translateCache[cacheKey]) return { text: translateCache[cacheKey], translated: true };
+
       const online = await translateOnline(clean, lang);
-      if (online) return { text: online, translated: true };
+      if (online) {
+        translateCache[cacheKey] = online;
+        saveTranslateCache();
+        return { text: online, translated: true };
+      }
 
       const composed = translateComposed(clean, lang);
       if (composed.coverage !== 'none') return { text: composed.text, translated: true };
@@ -1499,6 +1519,34 @@
       // composición reconocieron el texto: se deja en español para no
       // perder el plato, pero se marca como "no traducido" para avisar.
       return { text: clean, translated: false };
+    }
+
+    // Construye el texto completo del menú en un idioma dado, plato a
+    // plato, usando SIEMPRE el mismo motor de traducción de 3 capas que
+    // la vista en pantalla (diccionario exacto -> traductor online ->
+    // traductor por composición). Antes, el texto de los QR se generaba
+    // con una búsqueda de diccionario exacta y nada más: cualquier plato
+    // que no estuviera letra por letra en ese diccionario (la inmensa
+    // mayoría de platos reales de un menú del día) se quedaba sin
+    // traducir dentro del QR, aunque en pantalla sí se tradujera bien.
+    async function buildMenuTextAsync(baseData, lang) {
+      const titleR = await translateTextToLang(baseData.headerTitle || 'MENÚ DEL DÍA', lang);
+      const pLabelR = await translateTextToLang('PRIMEROS', lang);
+      const sLabelR = await translateTextToLang('SEGUNDOS', lang);
+
+      let txt = `${titleR.text} (BEERS)\n\n${pLabelR.text}:\n`;
+      const primeros = (baseData.primeros || []).filter(x => x);
+      for (let i = 0; i < primeros.length; i++) {
+        const r = await translateTextToLang(primeros[i], lang);
+        txt += `${i + 1}. ${r.text}\n`;
+      }
+      txt += `\n${sLabelR.text}:\n`;
+      const segundos = (baseData.segundos || []).filter(x => x);
+      for (let i = 0; i < segundos.length; i++) {
+        const r = await translateTextToLang(segundos[i], lang);
+        txt += `${i + 1}. ${r.text}\n`;
+      }
+      return txt;
     }
 
     function syncLanguagePills(lang) {
@@ -1627,28 +1675,15 @@
     }
 
     // Build Single Menu Card Structure
-    function buildCardElement(headerTitle, primeros, segundos, isEnglishOrOther, primHeaderLabel, segHeaderLabel, showQr) {
+    function buildCardElement(headerTitle, primeros, segundos, isEnglishOrOther, primHeaderLabel, segHeaderLabel, showQr, qrTexts) {
       const card = document.createElement('div');
       card.className = 'menu-card';
 
-      const baseData = originalSpanishData || { headerTitle, primeros, segundos };
-
-      const getMenuText = (lang) => {
-        const dict = multiDictionary[lang] || {};
-        const title = dict[baseData.headerTitle] || baseData.headerTitle;
-        const pLabel = dict['PRIMEROS'] || 'PRIMEROS';
-        const sLabel = dict['SEGUNDOS'] || 'SEGUNDOS';
-
-        let txt = `${title} (BEERS)\n\n${pLabel}:\n`;
-        baseData.primeros.filter(x => x).forEach((p, i) => {
-          txt += `${i+1}. ${dict[p] || p}\n`;
-        });
-        txt += `\n${sLabel}:\n`;
-        baseData.segundos.filter(x => x).forEach((s, i) => {
-          txt += `${i+1}. ${dict[s] || s}\n`;
-        });
-        return txt;
-      };
+      // qrTexts = { en, fr, de, it } con el menú ya traducido con el motor
+      // completo (diccionario + traductor online + composición), calculado
+      // UNA vez por renderA4Paper y reutilizado en las 6 tarjetas idénticas
+      // de la hoja (antes se recalculaba, mal, en cada tarjeta).
+      const getMenuText = (lang) => (qrTexts && qrTexts[lang]) || '';
 
       // 1. TOP BAR
       const topBar = document.createElement('div');
@@ -1745,7 +1780,7 @@
     }
 
     // Render A4 Sheet with 6 Cards
-    function renderA4Paper() {
+    async function renderA4Paper() {
       const { headerTitle, primeros, segundos } = getMenuData();
       const paper = document.getElementById('a4-paper');
       paper.innerHTML = '';
@@ -1755,9 +1790,23 @@
       const segHeaderLabel = currentLanguage !== 'es' ? (dict['SEGUNDOS'] || 'SEGUNDOS') : 'SEGUNDOS';
       const showQr = document.getElementById('chk-show-qr') ? document.getElementById('chk-show-qr').checked : false;
 
+      // Textos de los 4 QR (EN/FR/DE/IT), traducidos con el motor completo
+      // (diccionario + online + composición) UNA sola vez, y reutilizados
+      // en las 6 tarjetas idénticas de la hoja.
+      let qrTexts = null;
+      if (showQr) {
+        const baseData = originalSpanishData || { headerTitle, primeros, segundos };
+        qrTexts = {
+          en: await buildMenuTextAsync(baseData, 'en'),
+          fr: await buildMenuTextAsync(baseData, 'fr'),
+          de: await buildMenuTextAsync(baseData, 'de'),
+          it: await buildMenuTextAsync(baseData, 'it')
+        };
+      }
+
       // Generate 6 identical cards (3 rows x 2 cols)
       for (let i = 0; i < 6; i++) {
-        const card = buildCardElement(headerTitle, primeros, segundos, currentLanguage !== 'es', primHeaderLabel, segHeaderLabel, showQr);
+        const card = buildCardElement(headerTitle, primeros, segundos, currentLanguage !== 'es', primHeaderLabel, segHeaderLabel, showQr, qrTexts);
         paper.appendChild(card);
       }
     }
@@ -1843,21 +1892,14 @@
       let qrEn = null, qrFr = null, qrDe = null, qrIt = null;
       if (showQr) {
         const baseData = originalSpanishData || { headerTitle, primeros, segundos };
-        const getMenuText = (lang) => {
-          const d = multiDictionary[lang] || {};
-          const t = d[baseData.headerTitle] || baseData.headerTitle;
-          const pL = d['PRIMEROS'] || 'PRIMEROS';
-          const sL = d['SEGUNDOS'] || 'SEGUNDOS';
-          let txt = `${t} (BEERS)\n\n${pL}:\n`;
-          baseData.primeros.filter(x => x).forEach((p, i) => { txt += `${i+1}. ${d[p] || p}\n`; });
-          txt += `\n${sL}:\n`;
-          baseData.segundos.filter(x => x).forEach((s, i) => { txt += `${i+1}. ${d[s] || s}\n`; });
-          return txt;
-        };
-        qrEn = generateQRDataUrl(getMenuText('en'));
-        qrFr = generateQRDataUrl(getMenuText('fr'));
-        qrDe = generateQRDataUrl(getMenuText('de'));
-        qrIt = generateQRDataUrl(getMenuText('it'));
+        // Mismo motor de traducción de 3 capas que la vista en pantalla
+        // (antes aquí solo se miraba el diccionario exacto de platos, y
+        // cualquier plato no listado letra por letra se quedaba en
+        // español dentro del QR, aunque en pantalla sí se tradujera).
+        qrEn = generateQRDataUrl(await buildMenuTextAsync(baseData, 'en'));
+        qrFr = generateQRDataUrl(await buildMenuTextAsync(baseData, 'fr'));
+        qrDe = generateQRDataUrl(await buildMenuTextAsync(baseData, 'de'));
+        qrIt = generateQRDataUrl(await buildMenuTextAsync(baseData, 'it'));
       }
 
       // 6 Menu Cards (2 Columns x 3 Rows)
