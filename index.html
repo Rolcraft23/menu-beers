@@ -1929,28 +1929,30 @@
 
           // QR Codes if enabled
           if (showQr && qrEn && qrFr && qrDe && qrIt) {
-            // QR size is 17x17mm (still massive)
-            pdf.addImage(qrEn, 'PNG', cx - 44, cy + 0, 17, 17);
+            // QR 22x22mm: tamano minimo verificado (test real con qrcode-generator)
+            // para que las camaras nativas de movil lean el codigo sin apps externas,
+            // incluso con menus largos en DE/IT (peor caso ~69 modulos).
+            pdf.addImage(qrEn, 'PNG', cx - 49, cy + 0, 22, 22);
             pdf.setFontSize(6);
-            pdf.text('EN', cx - 35.5, cy + 19, { align: 'center' });
+            pdf.text('EN', cx - 38, cy + 22.8, { align: 'center' });
 
-            pdf.addImage(qrFr, 'PNG', cx + 27, cy + 0, 17, 17);
-            pdf.text('FR', cx + 35.5, cy + 19, { align: 'center' });
+            pdf.addImage(qrFr, 'PNG', cx + 27, cy + 0, 22, 22);
+            pdf.text('FR', cx + 38, cy + 22.8, { align: 'center' });
 
-            pdf.addImage(qrDe, 'PNG', cx - 44, cy + 72, 17, 17);
-            pdf.text('DE', cx - 35.5, cy + 91, { align: 'center' });
+            pdf.addImage(qrDe, 'PNG', cx - 49, cy + 67.5, 22, 22);
+            pdf.text('DE', cx - 38, cy + 90.3, { align: 'center' });
 
-            pdf.addImage(qrIt, 'PNG', cx + 27, cy + 72, 17, 17);
-            pdf.text('IT', cx + 35.5, cy + 91, { align: 'center' });
+            pdf.addImage(qrIt, 'PNG', cx + 27, cy + 67.5, 22, 22);
+            pdf.text('IT', cx + 38, cy + 90.3, { align: 'center' });
           }
 
           // 2. PRIMEROS Header & Underline
           pdf.setFont('helvetica', 'bold');
           pdf.setFontSize(10.5);
-          pdf.text(primHeaderLabel, cx, cy + 22, { align: 'center' });
+          pdf.text(primHeaderLabel, cx, cy + 24.4, { align: 'center' });
           pdf.setLineWidth(0.25);
           pdf.setDrawColor(0, 0, 0);
-          pdf.line(cx - 10, cy + 22.8, cx + 10, cy + 22.8);
+          pdf.line(cx - 10, cy + 25.2, cx + 10, cy + 25.2);
 
           // PRIMEROS Dishes
           pdf.setFont('helvetica', 'normal');
@@ -1960,15 +1962,15 @@
               if (txt.length > 38) pdf.setFontSize(7.5);
               else if (txt.length > 28) pdf.setFontSize(8.2);
               else pdf.setFontSize(8.8);
-              pdf.text(txt, cx, cy + 26.5 + (p * 3.8), { align: 'center' });
+              pdf.text(txt, cx, cy + 27.9 + (p * 3.2), { align: 'center' });
             }
           }
 
           // 3. SEGUNDOS Header & Underline
           pdf.setFont('helvetica', 'bold');
           pdf.setFontSize(10.5);
-          pdf.text(segHeaderLabel, cx, cy + 49, { align: 'center' });
-          pdf.line(cx - 10, cy + 49.8, cx + 10, cy + 49.8);
+          pdf.text(segHeaderLabel, cx, cy + 47.4, { align: 'center' });
+          pdf.line(cx - 10, cy + 48.2, cx + 10, cy + 48.2);
 
           // SEGUNDOS Dishes
           pdf.setFont('helvetica', 'normal');
@@ -1978,7 +1980,7 @@
               if (txt.length > 38) pdf.setFontSize(7.5);
               else if (txt.length > 28) pdf.setFontSize(8.2);
               else pdf.setFontSize(8.8);
-              pdf.text(txt, cx, cy + 53.5 + (s * 3.8), { align: 'center' });
+              pdf.text(txt, cx, cy + 51.2 + (s * 3.2), { align: 'center' });
             }
           }
         }
