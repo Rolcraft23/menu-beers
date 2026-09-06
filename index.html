@@ -793,10 +793,35 @@
   <div id="toast" class="toast">Mensaje de notificación</div>
 
   <script>
+    // FIX CRITICO: qrcode-generator (v1.4.4) NO usa UTF-8 por defecto para
+    // codificar el texto dentro del QR. Su funcion "stringToBytes" por
+    // defecto hace "charCodeAt(i) & 0xff" (trunca cada caracter a 1 byte,
+    // estilo Latin-1). Eso rompe CUALQUIER acento (Ó, É, Ñ, Ü, À, Ç...):
+    // el byte resultante para "Ó" (0xD3) cae en el rango que muchos
+    // lectores de QR (zbar, camaras de movil) interpretan como katakana
+    // de medio ancho (herencia japonesa del formato QR), asi que al leer
+    // el QR con la camara sale un simbolo/caracter random en vez de la
+    // letra acentuada - aunque en pantalla la traduccion sea perfecta.
+    // La propia libreria SI trae un codificador UTF-8 correcto
+    // (qrcode.stringToBytesFuncs['UTF-8']), pero no se activa solo.
+    // Verificado con un decodificador QR real (zbar/pyzbar): con este
+    // fix activado, los acentos salen exactos al escanear.
+    if (typeof qrcode !== 'undefined' && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    }
+
     // App State
     let currentStep = 1;
     let currentLanguage = 'es';
     let originalSpanishData = null;
+    // Registro de platos que no se pudieron traducir (ni diccionario, ni
+    // online, ni composicion) durante la ULTIMA generacion de QR/PDF. Sirve
+    // para avisar antes de imprimir/enviar si algun idioma se quedo sin
+    // traducir por completo (p.ej. sin wifi en el bar y un plato que no
+    // esta en el diccionario exacto ni en el vocabulario de composicion) -
+    // antes este fallo era silencioso: el QR se generaba igual, en español,
+    // sin avisar a quien lo iba a imprimir.
+    let translationFailureLog = [];
 
     // Multilingual Dictionaries (EN, FR, DE, IT)
     const multiDictionary = {
@@ -1518,6 +1543,7 @@
       // No se encontró en el diccionario, ni el traductor online ni el de
       // composición reconocieron el texto: se deja en español para no
       // perder el plato, pero se marca como "no traducido" para avisar.
+      translationFailureLog.push({ lang: lang, text: clean });
       return { text: clean, translated: false };
     }
 
@@ -1644,6 +1670,12 @@
 
     function generateQRDataUrl(text) {
       try {
+        // Defensa en profundidad: asegura codificacion UTF-8 correcta en
+        // el QR (ver comentario grande al inicio del script) por si algo
+        // llegara a resetear qrcode.stringToBytes entre medias.
+        if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+          qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+        }
         const qr = qrcode(0, 'L');
         qr.addData(text);
         qr.make();
@@ -1896,10 +1928,22 @@
         // (antes aquí solo se miraba el diccionario exacto de platos, y
         // cualquier plato no listado letra por letra se quedaba en
         // español dentro del QR, aunque en pantalla sí se tradujera).
+        translationFailureLog = [];
         qrEn = generateQRDataUrl(await buildMenuTextAsync(baseData, 'en'));
         qrFr = generateQRDataUrl(await buildMenuTextAsync(baseData, 'fr'));
         qrDe = generateQRDataUrl(await buildMenuTextAsync(baseData, 'de'));
         qrIt = generateQRDataUrl(await buildMenuTextAsync(baseData, 'it'));
+
+        // Aviso si algo se quedó sin traducir en algún idioma del QR (p.ej.
+        // sin conexión en ese momento): antes esto era un fallo silencioso,
+        // el PDF se generaba igual con esas líneas en español dentro del
+        // QR, sin que quien lo imprime se enterase.
+        if (translationFailureLog.length > 0) {
+          const idiomasAfectados = [...new Set(translationFailureLog.map(f => f.lang.toUpperCase()))].join(', ');
+          const platosAfectados = [...new Set(translationFailureLog.map(f => f.text))];
+          const listaPlatos = platosAfectados.slice(0, 3).join(', ') + (platosAfectados.length > 3 ? '...' : '');
+          showToast(`Aviso: "${listaPlatos}" no se pudo traducir (${idiomasAfectados}) y aparece en español dentro del QR. Revisa tu conexión y vuelve a generar el PDF antes de imprimir.`, 8000);
+        }
       }
 
       // 6 Menu Cards (2 Columns x 3 Rows)
