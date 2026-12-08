@@ -689,10 +689,10 @@
 
           <div class="qr-toggle-container" id="pdf-size-container" style="display:none;">
             <label class="title-lbl" for="sel-pdf-text-size" style="margin-bottom:6px; display:block;">Tamaño del texto en el PDF (sin QR):</label>
-            <select id="sel-pdf-text-size" onchange="saveData(); updatePreviewText();" style="width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; font-weight:700;">
-              <option value="normal">Normal (más grande que con QR)</option>
-              <option value="grande">Grande (aprovecha todo el hueco)</option>
-            </select>
+            <input type="range" id="sel-pdf-text-size" min="40" max="100" step="5" value="100" oninput="saveData(); updatePreviewText();" style="width:100%;">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#888; margin-top:2px;">
+              <span>Mas compacto</span><span>Aprovecha todo el hueco</span>
+            </div>
           </div>
         </div>
 
@@ -1885,7 +1885,7 @@
         es: originalSpanishData || currentData,
         data: currentData,
         showQr: document.getElementById('chk-show-qr') ? document.getElementById('chk-show-qr').checked : false,
-        pdfTextSize: document.getElementById('sel-pdf-text-size') ? document.getElementById('sel-pdf-text-size').value : 'normal'
+        pdfTextSize: document.getElementById('sel-pdf-text-size') ? parseFloat(document.getElementById('sel-pdf-text-size').value) : 100
       };
       localStorage.setItem('menu_beers_persistent_data', JSON.stringify(payload));
     }
@@ -1917,8 +1917,16 @@
         if (payload.showQr !== undefined && document.getElementById('chk-show-qr')) {
           document.getElementById('chk-show-qr').checked = payload.showQr;
         }
-        if (payload.pdfTextSize && document.getElementById('sel-pdf-text-size')) {
-          document.getElementById('sel-pdf-text-size').value = payload.pdfTextSize;
+        if (document.getElementById('sel-pdf-text-size')) {
+          // Compatibilidad con el selector antiguo ("normal"/"grande"):
+          // se traduce a un numero del nuevo control deslizante.
+          let v = payload.pdfTextSize;
+          if (v === 'grande') v = 100;
+          else if (v === 'normal') v = 55;
+          v = Number(v);
+          if (!Number.isFinite(v)) v = 100;
+          v = Math.max(40, Math.min(100, v));
+          document.getElementById('sel-pdf-text-size').value = v;
         }
 
         currentLanguage = lang;
@@ -2058,85 +2066,85 @@
             // SIN QR: se libera todo el hueco que ocupaban los codigos (el
             // mismo presupuesto de 94mm por tarjeta, 0-94 en coordenadas
             // locales desde "cy", con la misma linea de corte de siempre).
-            // Texto bastante mas grande que en el layout con QR, platos
-            // vacios compactados (sin huecos en medio de la lista) y todo
-            // centrado verticalmente en el espacio libre cuando hay pocos
-            // platos, para no dejarlo pegado arriba con un hueco feo abajo.
-            // Tamanos elegidos y verificados con render real (Playwright +
-            // medicion de pixeles) para que NUNCA se salga del cuadro, ni
-            // siquiera en el peor caso (6 primeros + 6 segundos con nombres
-            // largos).
-            const sizeMode = (document.getElementById('sel-pdf-text-size') && document.getElementById('sel-pdf-text-size').value === 'grande') ? 'grande' : 'normal';
+            // El tamano de letra de los platos se BUSCA numericamente (no
+            // con formulas fijas a mano, que en este proyecto ya han
+            // fallado antes): se simula la misma acumulacion de alturas
+            // que luego se usa para dibujar y se encuentra el tamano mas
+            // grande que cabe en el presupuesto, para aprovechar al
+            // maximo el espacio de cada tarjeta. El deslizante del
+            // usuario permite reducir ese maximo si prefiere un diseno
+            // mas compacto, pero nunca superarlo (para no salirse nunca
+            // del cuadro). Platos vacios compactados (sin huecos en medio
+            // de la lista). El titulo se ha subido y su hueco se ha
+            // recortado (antes se quejaba de ocupar ~20% de la tarjeta
+            // solo esa linea).
             const primList = (primeros || []).filter(t => t && t.trim());
             const segList = (segundos || []).filter(t => t && t.trim());
-            const totalLines = Math.max(primList.length + segList.length, 1);
+            const BUDGET = 90; // 94mm reales menos 4mm de margen de seguridad
 
-            function pickDishStyle(mode, n) {
-              if (mode === 'grande') {
-                if (n <= 4) return { font: 13, spacing: 9.2 };
-                if (n <= 6) return { font: 11.5, spacing: 8.0 };
-                if (n <= 9) return { font: 9.8, spacing: 6.4 };
-                return { font: 8.6, spacing: 5.3 };
-              }
-              if (n <= 4) return { font: 11, spacing: 7.4 };
-              if (n <= 6) return { font: 9.8, spacing: 6.2 };
-              if (n <= 9) return { font: 8.8, spacing: 5.1 };
-              return { font: 8, spacing: 4.3 };
+            function heightForFont(F) {
+              const spacing = F * 0.68;
+              const preDishGap = spacing * 0.75;
+              const headerBlock = 1.3 + preDishGap;
+              const titleGap = 13 + F * 0.3;
+              const midGapF = 4 + F * 0.3;
+              const primHeight = primList.length > 0 ? headerBlock + (primList.length - 1) * spacing : headerBlock;
+              const segHeight = segList.length > 0 ? headerBlock + (segList.length - 1) * spacing : headerBlock;
+              return titleGap + primHeight + midGapF + segHeight;
             }
 
-            const dishStyle = pickDishStyle(sizeMode, totalLines);
-            const titleFontBig = sizeMode === 'grande' ? 17 : 15;
-            const headerFontBig = sizeMode === 'grande' ? 13 : 12;
-            const preDishGap = dishStyle.spacing * 0.75;
-            const headerBlock = 1.2 + preDishGap;
-            const midGap = 5;
-            const titleBlock = 17;
+            let lo = 6, hi = 24;
+            if (heightForFont(lo) <= BUDGET) {
+              for (let i = 0; i < 40; i++) {
+                const mid = (lo + hi) / 2;
+                if (heightForFont(mid) <= BUDGET) lo = mid; else hi = mid;
+              }
+            }
+            const maxFont = Math.min(lo, 22);
 
-            const primHeight = primList.length > 0 ? headerBlock + (primList.length - 1) * dishStyle.spacing : headerBlock;
-            const segHeight = segList.length > 0 ? headerBlock + (segList.length - 1) * dishStyle.spacing : headerBlock;
-            const contentHeight = titleBlock + primHeight + midGap + segHeight;
-            // Margen de seguridad de 4mm antes de la linea de corte, igual
-            // que el margen real medido en el layout con QR (94 - 90.3).
-            const freeSpace = Math.max(0, (94 - 4) - contentHeight);
-            const topOffset = Math.min(freeSpace * 0.6, 14);
+            let sliderVal = document.getElementById('sel-pdf-text-size') ? parseFloat(document.getElementById('sel-pdf-text-size').value) : 100;
+            if (!Number.isFinite(sliderVal)) sliderVal = 100;
+            sliderVal = Math.max(40, Math.min(100, sliderVal));
+            const F = maxFont * (sliderVal / 100);
 
-            // Titulo mas grande (en este modo el titulo SOLO se dibuja aqui,
-            // no hay dibujo previo que tapar).
+            const spacing = F * 0.68;
+            const preDishGap = spacing * 0.75;
+            const headerFontBig = Math.min(F + 3, 15);
+            const titleFontBig = Math.min(F + 6, 19);
+            const titleGap = 13 + F * 0.3;
+            const midGap = 4 + F * 0.3;
+            const topPad = 3;
+
             pdf.setFont('helvetica', 'bold');
             pdf.setFontSize(titleFontBig);
             pdf.setTextColor(0, 0, 0);
-            pdf.text(headerTitle, cx, cy + 8 + topOffset, { align: 'center' });
+            pdf.text(headerTitle, cx, cy + topPad + 6, { align: 'center' });
 
-            let y = cy + 17 + topOffset;
+            let y = cy + titleGap;
             pdf.setFont('helvetica', 'bold');
             pdf.setFontSize(headerFontBig);
             pdf.text(primHeaderLabel, cx, y, { align: 'center' });
             pdf.setLineWidth(0.3);
             pdf.setDrawColor(0, 0, 0);
-            pdf.line(cx - 14, y + 1.2, cx + 14, y + 1.2);
-            y += 1.2 + preDishGap;
+            pdf.line(cx - 14, y + 1.3, cx + 14, y + 1.3);
+            y += 1.3 + preDishGap;
             pdf.setFont('helvetica', 'normal');
-            pdf.setFontSize(dishStyle.font);
-            // OJO: aqui NO se incrementa "y" tras la ULTIMA linea (antes se
-            // sumaba un espaciado de mas que nadie leia, y ese hueco extra
-            // se "comia" el margen de seguridad calculado para el modo
-            // Grande con 6+6 platos largos - detectado con render real +
-            // medicion de pixeles, no a ojo).
+            pdf.setFontSize(F);
             for (let i = 0; i < primList.length; i++) {
-              pdf.text(primList[i], cx, y + i * dishStyle.spacing, { align: 'center' });
+              pdf.text(primList[i], cx, y + i * spacing, { align: 'center' });
             }
-            if (primList.length > 0) y += (primList.length - 1) * dishStyle.spacing;
+            if (primList.length > 0) y += (primList.length - 1) * spacing;
 
             y += midGap;
             pdf.setFont('helvetica', 'bold');
             pdf.setFontSize(headerFontBig);
             pdf.text(segHeaderLabel, cx, y, { align: 'center' });
-            pdf.line(cx - 14, y + 1.2, cx + 14, y + 1.2);
-            y += 1.2 + preDishGap;
+            pdf.line(cx - 14, y + 1.3, cx + 14, y + 1.3);
+            y += 1.3 + preDishGap;
             pdf.setFont('helvetica', 'normal');
-            pdf.setFontSize(dishStyle.font);
+            pdf.setFontSize(F);
             for (let i = 0; i < segList.length; i++) {
-              pdf.text(segList[i], cx, y + i * dishStyle.spacing, { align: 'center' });
+              pdf.text(segList[i], cx, y + i * spacing, { align: 'center' });
             }
           }
         }
