@@ -682,9 +682,17 @@
           
           <div class="qr-toggle-container">
             <label class="qr-toggle-label">
-              <input type="checkbox" id="chk-show-qr" onchange="saveData(); updatePreviewText();">
+              <input type="checkbox" id="chk-show-qr" onchange="saveData(); updatePreviewText(); syncPdfSizeVisibility();">
               <span>Incluir códigos QR de idiomas (EN, FR) en el menú</span>
             </label>
+          </div>
+
+          <div class="qr-toggle-container" id="pdf-size-container" style="display:none;">
+            <label class="title-lbl" for="sel-pdf-text-size" style="margin-bottom:6px; display:block;">Tamaño del texto en el PDF (sin QR):</label>
+            <select id="sel-pdf-text-size" onchange="saveData(); updatePreviewText();" style="width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; font-weight:700;">
+              <option value="normal">Normal (más grande que con QR)</option>
+              <option value="grande">Grande (aprovecha todo el hueco)</option>
+            </select>
           </div>
         </div>
 
@@ -1747,14 +1755,17 @@
 
       const primListEl = document.createElement('div');
       primListEl.className = 'dishes-list';
-      for (let p = 0; p < 6; p++) {
+      // Se compactan los huecos vacios: un "dish-item" vacio ocupa igualmente
+      // min-height (11.5pt) por el display:flex, asi que antes quedaba un
+      // hueco en blanco en medio de la lista si, p.ej., el plato 2 estaba
+      // vacio pero el 3 tenia texto (mismo fallo que tenia el PDF).
+      (primeros || []).filter(t => t && t.trim()).forEach(txt => {
         const dishEl = document.createElement('div');
         dishEl.className = 'dish-item';
-        const txt = primeros[p] || '';
         dishEl.textContent = txt;
         dishEl.style.fontSize = getDishFontSize(txt);
         primListEl.appendChild(dishEl);
-      }
+      });
       bodyContent.appendChild(primListEl);
 
       // Spacer
@@ -1770,14 +1781,13 @@
 
       const segListEl = document.createElement('div');
       segListEl.className = 'dishes-list';
-      for (let s = 0; s < 6; s++) {
+      (segundos || []).filter(t => t && t.trim()).forEach(txt => {
         const dishEl = document.createElement('div');
         dishEl.className = 'dish-item';
-        const txt = segundos[s] || '';
         dishEl.textContent = txt;
         dishEl.style.fontSize = getDishFontSize(txt);
         segListEl.appendChild(dishEl);
-      }
+      });
       bodyContent.appendChild(segListEl);
 
       card.appendChild(bodyContent);
@@ -1849,6 +1859,17 @@
       }
     }
 
+    // El selector de tamaño de texto del PDF solo tiene sentido cuando NO
+    // hay QR: sin QR se libera el espacio vertical que ocupaban los
+    // códigos y el texto puede crecer; con QR el layout ya está verificado
+    // al límite del hueco disponible y no se toca.
+    function syncPdfSizeVisibility() {
+      const chk = document.getElementById('chk-show-qr');
+      const box = document.getElementById('pdf-size-container');
+      if (!chk || !box) return;
+      box.style.display = chk.checked ? 'none' : 'block';
+    }
+
     // Permanent Automatic State Persistence (Ideal for Mobile / APK / Web)
     // Se guarda SIEMPRE el español original ("es") por separado del idioma
     // que se esté viendo en ese momento ("lang" + "data"), para poder
@@ -1863,14 +1884,15 @@
         lang: currentLanguage,
         es: originalSpanishData || currentData,
         data: currentData,
-        showQr: document.getElementById('chk-show-qr') ? document.getElementById('chk-show-qr').checked : false
+        showQr: document.getElementById('chk-show-qr') ? document.getElementById('chk-show-qr').checked : false,
+        pdfTextSize: document.getElementById('sel-pdf-text-size') ? document.getElementById('sel-pdf-text-size').value : 'normal'
       };
       localStorage.setItem('menu_beers_persistent_data', JSON.stringify(payload));
     }
 
     function loadSavedData() {
       const saved = localStorage.getItem('menu_beers_persistent_data') || localStorage.getItem('menu_beers_current') || localStorage.getItem('menu_beers_today');
-      if (!saved) { setEditableState(); return; }
+      if (!saved) { setEditableState(); syncPdfSizeVisibility(); return; }
       try {
         const payload = JSON.parse(saved);
         // Compatibilidad con guardados antiguos (sin "lang"/"es"): se asume
@@ -1895,10 +1917,14 @@
         if (payload.showQr !== undefined && document.getElementById('chk-show-qr')) {
           document.getElementById('chk-show-qr').checked = payload.showQr;
         }
+        if (payload.pdfTextSize && document.getElementById('sel-pdf-text-size')) {
+          document.getElementById('sel-pdf-text-size').value = payload.pdfTextSize;
+        }
 
         currentLanguage = lang;
         syncLanguagePills(lang);
         setEditableState();
+        syncPdfSizeVisibility();
       } catch (e) {
         console.error('Error loading localStorage:', e);
         setEditableState();
@@ -1965,66 +1991,152 @@
           // Vertical center line
           if (r === 0 && c === 0) pdf.line(105, 0, 105, 297);
 
-          // 1. Header Title
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(13);
-          pdf.setTextColor(0, 0, 0);
-          pdf.text(headerTitle, cx, cy + 6, { align: 'center' });
+          if (showQr) {
+            // 1. Header Title (layout con QR: tamaño verificado, no tocar)
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(13);
+            pdf.setTextColor(0, 0, 0);
+            pdf.text(headerTitle, cx, cy + 6, { align: 'center' });
 
-          // QR Codes if enabled
-          if (showQr && qrEn && qrFr && qrDe && qrIt) {
-            // QR 22x22mm: tamano minimo verificado (test real con qrcode-generator)
-            // para que las camaras nativas de movil lean el codigo sin apps externas,
-            // incluso con menus largos en DE/IT (peor caso ~69 modulos).
-            pdf.addImage(qrEn, 'PNG', cx - 49, cy + 0, 22, 22);
-            pdf.setFontSize(6);
-            pdf.text('EN', cx - 38, cy + 22.8, { align: 'center' });
+            if (qrEn && qrFr && qrDe && qrIt) {
+              // QR 22x22mm: tamano minimo verificado (test real con qrcode-generator)
+              // para que las camaras nativas de movil lean el codigo sin apps externas,
+              // incluso con menus largos en DE/IT (peor caso ~69 modulos).
+              pdf.addImage(qrEn, 'PNG', cx - 49, cy + 0, 22, 22);
+              pdf.setFontSize(6);
+              pdf.text('EN', cx - 38, cy + 22.8, { align: 'center' });
 
-            pdf.addImage(qrFr, 'PNG', cx + 27, cy + 0, 22, 22);
-            pdf.text('FR', cx + 38, cy + 22.8, { align: 'center' });
+              pdf.addImage(qrFr, 'PNG', cx + 27, cy + 0, 22, 22);
+              pdf.text('FR', cx + 38, cy + 22.8, { align: 'center' });
 
-            pdf.addImage(qrDe, 'PNG', cx - 49, cy + 67.5, 22, 22);
-            pdf.text('DE', cx - 38, cy + 90.3, { align: 'center' });
+              pdf.addImage(qrDe, 'PNG', cx - 49, cy + 67.5, 22, 22);
+              pdf.text('DE', cx - 38, cy + 90.3, { align: 'center' });
 
-            pdf.addImage(qrIt, 'PNG', cx + 27, cy + 67.5, 22, 22);
-            pdf.text('IT', cx + 38, cy + 90.3, { align: 'center' });
-          }
-
-          // 2. PRIMEROS Header & Underline
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(10.5);
-          pdf.text(primHeaderLabel, cx, cy + 24.4, { align: 'center' });
-          pdf.setLineWidth(0.25);
-          pdf.setDrawColor(0, 0, 0);
-          pdf.line(cx - 10, cy + 25.2, cx + 10, cy + 25.2);
-
-          // PRIMEROS Dishes
-          pdf.setFont('helvetica', 'normal');
-          for (let p = 0; p < 6; p++) {
-            const txt = primeros[p] || '';
-            if (txt) {
-              if (txt.length > 38) pdf.setFontSize(7.5);
-              else if (txt.length > 28) pdf.setFontSize(8.2);
-              else pdf.setFontSize(8.8);
-              pdf.text(txt, cx, cy + 27.9 + (p * 3.2), { align: 'center' });
+              pdf.addImage(qrIt, 'PNG', cx + 27, cy + 67.5, 22, 22);
+              pdf.text('IT', cx + 38, cy + 90.3, { align: 'center' });
             }
-          }
 
-          // 3. SEGUNDOS Header & Underline
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(10.5);
-          pdf.text(segHeaderLabel, cx, cy + 47.4, { align: 'center' });
-          pdf.line(cx - 10, cy + 48.2, cx + 10, cy + 48.2);
+            // 2. PRIMEROS Header & Underline (ajustado al milimetro contra
+            // las lineas de corte - no tocar)
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10.5);
+            pdf.text(primHeaderLabel, cx, cy + 24.4, { align: 'center' });
+            pdf.setLineWidth(0.25);
+            pdf.setDrawColor(0, 0, 0);
+            pdf.line(cx - 10, cy + 25.2, cx + 10, cy + 25.2);
 
-          // SEGUNDOS Dishes
-          pdf.setFont('helvetica', 'normal');
-          for (let s = 0; s < 6; s++) {
-            const txt = segundos[s] || '';
-            if (txt) {
-              if (txt.length > 38) pdf.setFontSize(7.5);
-              else if (txt.length > 28) pdf.setFontSize(8.2);
-              else pdf.setFontSize(8.8);
-              pdf.text(txt, cx, cy + 51.2 + (s * 3.2), { align: 'center' });
+            // PRIMEROS Dishes
+            pdf.setFont('helvetica', 'normal');
+            for (let p = 0; p < 6; p++) {
+              const txt = primeros[p] || '';
+              if (txt) {
+                if (txt.length > 38) pdf.setFontSize(7.5);
+                else if (txt.length > 28) pdf.setFontSize(8.2);
+                else pdf.setFontSize(8.8);
+                pdf.text(txt, cx, cy + 27.9 + (p * 3.2), { align: 'center' });
+              }
+            }
+
+            // 3. SEGUNDOS Header & Underline
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10.5);
+            pdf.text(segHeaderLabel, cx, cy + 47.4, { align: 'center' });
+            pdf.line(cx - 10, cy + 48.2, cx + 10, cy + 48.2);
+
+            // SEGUNDOS Dishes
+            pdf.setFont('helvetica', 'normal');
+            for (let s = 0; s < 6; s++) {
+              const txt = segundos[s] || '';
+              if (txt) {
+                if (txt.length > 38) pdf.setFontSize(7.5);
+                else if (txt.length > 28) pdf.setFontSize(8.2);
+                else pdf.setFontSize(8.8);
+                pdf.text(txt, cx, cy + 51.2 + (s * 3.2), { align: 'center' });
+              }
+            }
+          } else {
+            // SIN QR: se libera todo el hueco que ocupaban los codigos (el
+            // mismo presupuesto de 94mm por tarjeta, 0-94 en coordenadas
+            // locales desde "cy", con la misma linea de corte de siempre).
+            // Texto bastante mas grande que en el layout con QR, platos
+            // vacios compactados (sin huecos en medio de la lista) y todo
+            // centrado verticalmente en el espacio libre cuando hay pocos
+            // platos, para no dejarlo pegado arriba con un hueco feo abajo.
+            // Tamanos elegidos y verificados con render real (Playwright +
+            // medicion de pixeles) para que NUNCA se salga del cuadro, ni
+            // siquiera en el peor caso (6 primeros + 6 segundos con nombres
+            // largos).
+            const sizeMode = (document.getElementById('sel-pdf-text-size') && document.getElementById('sel-pdf-text-size').value === 'grande') ? 'grande' : 'normal';
+            const primList = (primeros || []).filter(t => t && t.trim());
+            const segList = (segundos || []).filter(t => t && t.trim());
+            const totalLines = Math.max(primList.length + segList.length, 1);
+
+            function pickDishStyle(mode, n) {
+              if (mode === 'grande') {
+                if (n <= 4) return { font: 13, spacing: 9.2 };
+                if (n <= 6) return { font: 11.5, spacing: 8.0 };
+                if (n <= 9) return { font: 9.8, spacing: 6.4 };
+                return { font: 8.6, spacing: 5.3 };
+              }
+              if (n <= 4) return { font: 11, spacing: 7.4 };
+              if (n <= 6) return { font: 9.8, spacing: 6.2 };
+              if (n <= 9) return { font: 8.8, spacing: 5.1 };
+              return { font: 8, spacing: 4.3 };
+            }
+
+            const dishStyle = pickDishStyle(sizeMode, totalLines);
+            const titleFontBig = sizeMode === 'grande' ? 17 : 15;
+            const headerFontBig = sizeMode === 'grande' ? 13 : 12;
+            const preDishGap = dishStyle.spacing * 0.75;
+            const headerBlock = 1.2 + preDishGap;
+            const midGap = 5;
+            const titleBlock = 17;
+
+            const primHeight = primList.length > 0 ? headerBlock + (primList.length - 1) * dishStyle.spacing : headerBlock;
+            const segHeight = segList.length > 0 ? headerBlock + (segList.length - 1) * dishStyle.spacing : headerBlock;
+            const contentHeight = titleBlock + primHeight + midGap + segHeight;
+            // Margen de seguridad de 4mm antes de la linea de corte, igual
+            // que el margen real medido en el layout con QR (94 - 90.3).
+            const freeSpace = Math.max(0, (94 - 4) - contentHeight);
+            const topOffset = Math.min(freeSpace * 0.6, 14);
+
+            // Titulo mas grande (en este modo el titulo SOLO se dibuja aqui,
+            // no hay dibujo previo que tapar).
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(titleFontBig);
+            pdf.setTextColor(0, 0, 0);
+            pdf.text(headerTitle, cx, cy + 8 + topOffset, { align: 'center' });
+
+            let y = cy + 17 + topOffset;
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(headerFontBig);
+            pdf.text(primHeaderLabel, cx, y, { align: 'center' });
+            pdf.setLineWidth(0.3);
+            pdf.setDrawColor(0, 0, 0);
+            pdf.line(cx - 14, y + 1.2, cx + 14, y + 1.2);
+            y += 1.2 + preDishGap;
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(dishStyle.font);
+            // OJO: aqui NO se incrementa "y" tras la ULTIMA linea (antes se
+            // sumaba un espaciado de mas que nadie leia, y ese hueco extra
+            // se "comia" el margen de seguridad calculado para el modo
+            // Grande con 6+6 platos largos - detectado con render real +
+            // medicion de pixeles, no a ojo).
+            for (let i = 0; i < primList.length; i++) {
+              pdf.text(primList[i], cx, y + i * dishStyle.spacing, { align: 'center' });
+            }
+            if (primList.length > 0) y += (primList.length - 1) * dishStyle.spacing;
+
+            y += midGap;
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(headerFontBig);
+            pdf.text(segHeaderLabel, cx, y, { align: 'center' });
+            pdf.line(cx - 14, y + 1.2, cx + 14, y + 1.2);
+            y += 1.2 + preDishGap;
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(dishStyle.font);
+            for (let i = 0; i < segList.length; i++) {
+              pdf.text(segList[i], cx, y + i * dishStyle.spacing, { align: 'center' });
             }
           }
         }
